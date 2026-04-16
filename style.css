@@ -88,6 +88,20 @@ button:active {
     background-color: hsl(39, 100%, 75%);
 }
 
+button.active-key {
+    background-color: hsl(0, 0%, 50%);
+    transform: scale(0.95);
+    transition: all 0.1s ease;
+}
+
+.btn-utility.active-key {
+    background-color: hsl(0, 0%, 90%);
+}
+
+.operator-btn.active-key {
+    background-color: hsl(39, 100%, 75%);
+}
+
 @media screen and (max-width: 450px) {
     #calculator {
         max-width: 95%;

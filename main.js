@@ -77,3 +77,97 @@ function calculatePercentage() {
     let currentValue = parseFloat(display.value);
     display.value = Number((currentValue / 100).toFixed(9)); 
 }
+
+// Deletes the last character from the display
+function deleteLastChar() {
+    if (isCalculated) {
+        return;
+    }
+    if (display.value.length > 1) {
+        display.value = display.value.slice(0, -1);
+    } else {
+        display.value = '0';
+    }
+}
+
+// Clears all calculator state
+function clearAll() {
+    clearDisplay();
+    storedNumber = 0;
+    storedOperator = null;
+    isCalculated = false;
+}
+
+// Gets the button element by its text content
+function getButtonByText(text) {
+    const buttons = document.querySelectorAll('#keys button');
+    for (let button of buttons) {
+        if (button.textContent.trim() === text) {
+            return button;
+        }
+    }
+    return null;
+}
+
+// Triggers visual feedback on button
+function triggerButtonFeedback(button) {
+    if (button) {
+        button.classList.add('active-key');
+        setTimeout(() => {
+            button.classList.remove('active-key');
+        }, 150);
+    }
+}
+
+// Keyboard event handler
+document.addEventListener('keydown', function(event) {
+    const key = event.key;
+    let button = null;
+    let action = null;
+
+    if (key >= '0' && key <= '9') {
+        button = getButtonByText(key);
+        action = () => appendToDisplay(key);
+    } else if (key === 'Numpad0' || key === 'Numpad1' || key === 'Numpad2' ||
+               key === 'Numpad3' || key === 'Numpad4' || key === 'Numpad5' ||
+               key === 'Numpad6' || key === 'Numpad7' || key === 'Numpad8' ||
+               key === 'Numpad9') {
+        const num = key.replace('Numpad', '');
+        button = getButtonByText(num);
+        action = () => appendToDisplay(num);
+    } else if (key === '+' || key === 'NumpadAdd') {
+        button = getButtonByText('+');
+        action = () => appendToDisplay('+');
+    } else if (key === '-' || key === 'NumpadSubtract') {
+        button = getButtonByText('-');
+        action = () => appendToDisplay('-');
+    } else if (key === '*' || key === 'NumpadMultiply') {
+        button = getButtonByText('*');
+        action = () => appendToDisplay('*');
+    } else if (key === '/' || key === 'NumpadDivide') {
+        button = getButtonByText('/');
+        action = () => appendToDisplay('/');
+    } else if (key === '.' || key === 'NumpadDecimal') {
+        button = getButtonByText('.');
+        action = () => appendToDisplay('.');
+    } else if (key === 'Enter' || key === 'NumpadEnter') {
+        button = getButtonByText('=');
+        action = calculate;
+        event.preventDefault();
+    } else if (key === 'Backspace') {
+        button = getButtonByText('C');
+        action = deleteLastChar;
+    } else if (key === 'Escape') {
+        button = getButtonByText('C');
+        action = clearAll;
+    } else if (key === '%' || key === 'NumpadPercent') {
+        button = getButtonByText('%');
+        action = calculatePercentage;
+    }
+
+    if (action) {
+        event.preventDefault();
+        triggerButtonFeedback(button);
+        action();
+    }
+});
