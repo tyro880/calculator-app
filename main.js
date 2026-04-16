@@ -3,20 +3,6 @@ let storedNumber = 0;
 let storedOperator = null;
 let isCalculated = false;
 
-const pressedKeys = new Set();
-
-function isKeyPressed(key) {
-    return pressedKeys.has(key);
-}
-
-function setKeyPressed(key, pressed) {
-    if (pressed) {
-        pressedKeys.add(key);
-    } else {
-        pressedKeys.delete(key);
-    }
-}
-
 // Appends the input to the display
 function appendToDisplay(input) {
     if (isOperator(input)) {
@@ -132,81 +118,67 @@ function triggerButtonFeedback(button) {
     }
 }
 
-// Normalize key for tracking (treat numpad keys same as main keys)
-function normalizeKey(key) {
-    const numpadMap = {
-        'Numpad0': '0', 'Numpad1': '1', 'Numpad2': '2', 'Numpad3': '3', 'Numpad4': '4',
-        'Numpad5': '5', 'Numpad6': '6', 'Numpad7': '7', 'Numpad8': '8', 'Numpad9': '9',
-        'NumpadAdd': '+', 'NumpadSubtract': '-', 'NumpadMultiply': '*', 'NumpadDivide': '/',
-        'NumpadDecimal': '.', 'NumpadEnter': 'Enter', 'NumpadPercent': '%'
-    };
-    return numpadMap[key] || key;
-}
-
-// Keyboard event handler - keydown
-document.addEventListener('keydown', function(event) {
-    const key = event.key;
-    const normalizedKey = normalizeKey(key);
-
-    if (isKeyPressed(normalizedKey)) {
+function handleKeyDown(event) {
+    if (event.repeat) {
         event.preventDefault();
         return;
     }
 
-    let button = null;
+    const key = event.key;
+    let buttonText = null;
     let action = null;
 
     if (key >= '0' && key <= '9') {
-        button = getButtonByText(key);
+        buttonText = key;
         action = () => appendToDisplay(key);
-    } else if (key === 'Numpad0' || key === 'Numpad1' || key === 'Numpad2' ||
-               key === 'Numpad3' || key === 'Numpad4' || key === 'Numpad5' ||
-               key === 'Numpad6' || key === 'Numpad7' || key === 'Numpad8' ||
-               key === 'Numpad9') {
-        const num = key.replace('Numpad', '');
-        button = getButtonByText(num);
-        action = () => appendToDisplay(num);
-    } else if (key === '+' || key === 'NumpadAdd') {
-        button = getButtonByText('+');
+    } else if (key === 'Numpad0') { buttonText = '0'; action = () => appendToDisplay('0'); }
+    else if (key === 'Numpad1') { buttonText = '1'; action = () => appendToDisplay('1'); }
+    else if (key === 'Numpad2') { buttonText = '2'; action = () => appendToDisplay('2'); }
+    else if (key === 'Numpad3') { buttonText = '3'; action = () => appendToDisplay('3'); }
+    else if (key === 'Numpad4') { buttonText = '4'; action = () => appendToDisplay('4'); }
+    else if (key === 'Numpad5') { buttonText = '5'; action = () => appendToDisplay('5'); }
+    else if (key === 'Numpad6') { buttonText = '6'; action = () => appendToDisplay('6'); }
+    else if (key === 'Numpad7') { buttonText = '7'; action = () => appendToDisplay('7'); }
+    else if (key === 'Numpad8') { buttonText = '8'; action = () => appendToDisplay('8'); }
+    else if (key === 'Numpad9') { buttonText = '9'; action = () => appendToDisplay('9'); }
+    else if (key === '+' || key === 'NumpadAdd') {
+        buttonText = '+';
         action = () => appendToDisplay('+');
     } else if (key === '-' || key === 'NumpadSubtract') {
-        button = getButtonByText('-');
+        buttonText = '-';
         action = () => appendToDisplay('-');
     } else if (key === '*' || key === 'NumpadMultiply') {
-        button = getButtonByText('*');
+        buttonText = '*';
         action = () => appendToDisplay('*');
     } else if (key === '/' || key === 'NumpadDivide') {
-        button = getButtonByText('/');
+        buttonText = '/';
         action = () => appendToDisplay('/');
     } else if (key === '.' || key === 'NumpadDecimal') {
-        button = getButtonByText('.');
+        buttonText = '.';
         action = () => appendToDisplay('.');
     } else if (key === 'Enter' || key === 'NumpadEnter') {
-        button = getButtonByText('=');
+        buttonText = '=';
         action = calculate;
         event.preventDefault();
     } else if (key === 'Backspace') {
-        button = getButtonByText('C');
+        buttonText = 'C';
         action = deleteLastChar;
     } else if (key === 'Escape') {
-        button = getButtonByText('C');
+        buttonText = 'C';
         action = clearAll;
     } else if (key === '%' || key === 'NumpadPercent') {
-        button = getButtonByText('%');
+        buttonText = '%';
         action = calculatePercentage;
     }
 
     if (action) {
-        setKeyPressed(normalizedKey, true);
         event.preventDefault();
-        triggerButtonFeedback(button);
+        if (buttonText) {
+            const button = getButtonByText(buttonText);
+            triggerButtonFeedback(button);
+        }
         action();
     }
-});
+}
 
-// Keyboard event handler - keyup
-document.addEventListener('keyup', function(event) {
-    const key = event.key;
-    const normalizedKey = normalizeKey(key);
-    setKeyPressed(normalizedKey, false);
-});
+document.addEventListener('keydown', handleKeyDown);
