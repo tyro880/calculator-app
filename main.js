@@ -7,7 +7,7 @@ let isCalculated = false;
 function appendToDisplay(input) {
     if (isOperator(input)) {
         if (input === '%') {
-            display.value = parseFloat(display.value) / 100;
+            display.value = Number((parseFloat(display.value) / 100).toFixed(10));
         } else {
             if (storedOperator !== null && storedNumber !== null) {
                 calculate();
@@ -46,16 +46,41 @@ function calculate() {
         if (storedOperator !== null && storedNumber !== null && display.value !== "") {
             let secondNumber = parseFloat(display.value);
             let result;
-            if (storedOperator === '%') {
-                result = (storedNumber / 100).toFixed(9);
-            } else {
-                result = eval(storedNumber + storedOperator + secondNumber).toFixed(9);
+            
+            // 显式实现加减乘除运算，避免eval的问题
+            switch (storedOperator) {
+                case '+':
+                    result = storedNumber + secondNumber;
+                    break;
+                case '-':
+                    result = storedNumber - secondNumber;
+                    break;
+                case '*':
+                    result = storedNumber * secondNumber;
+                    break;
+                case '/':
+                    if (secondNumber === 0) {
+                        display.value = "Error";
+                        return;
+                    }
+                    result = storedNumber / secondNumber;
+                    break;
+                case '%':
+                    result = (storedNumber / 100);
+                    break;
+                default:
+                    return;
             }
-            // Check if the result is an integer
-            if (Number.isInteger(parseFloat(result))) {
+            
+            // 处理浮点数精度问题，保留10位精度
+            result = Number(result.toFixed(10));
+            
+            // 检查是否为整数，如果是则显示为整数
+            if (Number.isInteger(result)) {
                 result = parseInt(result, 10);
             }
-            display.value = Number(result); // Convert result to Number to remove trailing zeros
+            
+            display.value = result;
             storedOperator = null;
             storedNumber = null;
             isCalculated = true;
@@ -69,11 +94,11 @@ function calculate() {
 function toggleSign() {
     var display = document.getElementById("display");
     var currentValue = parseFloat(display.value);
-    display.value = -currentValue;
+    display.value = Number((-currentValue).toFixed(10));
 }
 
 // Stores the '%' operator
 function calculatePercentage() {
     let currentValue = parseFloat(display.value);
-    display.value = Number((currentValue / 100).toFixed(9)); 
+    display.value = Number((currentValue / 100).toFixed(10)); 
 }
