@@ -3,6 +3,20 @@ let storedNumber = 0;
 let storedOperator = null;
 let isCalculated = false;
 
+const pressedKeys = new Set();
+
+function isKeyPressed(key) {
+    return pressedKeys.has(key);
+}
+
+function setKeyPressed(key, pressed) {
+    if (pressed) {
+        pressedKeys.add(key);
+    } else {
+        pressedKeys.delete(key);
+    }
+}
+
 // Appends the input to the display
 function appendToDisplay(input) {
     if (isOperator(input)) {
@@ -119,9 +133,27 @@ function triggerButtonFeedback(button) {
     }
 }
 
-// Keyboard event handler
+// Normalize key for tracking (treat numpad keys same as main keys)
+function normalizeKey(key) {
+    const numpadMap = {
+        'Numpad0': '0', 'Numpad1': '1', 'Numpad2': '2', 'Numpad3': '3', 'Numpad4': '4',
+        'Numpad5': '5', 'Numpad6': '6', 'Numpad7': '7', 'Numpad8': '8', 'Numpad9': '9',
+        'NumpadAdd': '+', 'NumpadSubtract': '-', 'NumpadMultiply': '*', 'NumpadDivide': '/',
+        'NumpadDecimal': '.', 'NumpadEnter': 'Enter', 'NumpadPercent': '%'
+    };
+    return numpadMap[key] || key;
+}
+
+// Keyboard event handler - keydown
 document.addEventListener('keydown', function(event) {
     const key = event.key;
+    const normalizedKey = normalizeKey(key);
+
+    if (isKeyPressed(normalizedKey)) {
+        event.preventDefault();
+        return;
+    }
+
     let button = null;
     let action = null;
 
@@ -166,8 +198,16 @@ document.addEventListener('keydown', function(event) {
     }
 
     if (action) {
+        setKeyPressed(normalizedKey, true);
         event.preventDefault();
         triggerButtonFeedback(button);
         action();
     }
+});
+
+// Keyboard event handler - keyup
+document.addEventListener('keyup', function(event) {
+    const key = event.key;
+    const normalizedKey = normalizeKey(key);
+    setKeyPressed(normalizedKey, false);
 });
