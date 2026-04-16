@@ -7,14 +7,14 @@
     <link rel="icon" href="icon.png">
     <title>Calculator App</title>
 </head>
-<body>
+<body tabindex="0" onload="document.body.focus()">
 
     <header>
         <h1>Calculator App</h1>
     </header>
 
     <div id="calculator">
-        <input id="display" readonly>
+        <input id="display" readonly disabled>
         <div id="keys">
             <button onclick="clearDisplay()" class="btn-utility">C</button>
             <button onclick="toggleSign()" class="btn-utility">+/-</button>

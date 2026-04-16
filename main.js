@@ -118,67 +118,49 @@ function triggerButtonFeedback(button) {
     }
 }
 
-function handleKeyDown(event) {
-    if (event.repeat) {
+const keyMap = {
+    '0': '0', '1': '1', '2': '2', '3': '3', '4': '4',
+    '5': '5', '6': '6', '7': '7', '8': '8', '9': '9',
+    'Numpad0': '0', 'Numpad1': '1', 'Numpad2': '2',
+    'Numpad3': '3', 'Numpad4': '4', 'Numpad5': '5',
+    'Numpad6': '6', 'Numpad7': '7', 'Numpad8': '8',
+    'Numpad9': '9',
+    '+': '+', 'NumpadAdd': '+',
+    '-': '-', 'NumpadSubtract': '-',
+    '*': '*', 'NumpadMultiply': '*',
+    '/': '/', 'NumpadDivide': '/',
+    '.': '.', 'NumpadDecimal': '.'
+};
+
+const specialKeyMap = {
+    'Enter': { button: '=', action: calculate },
+    'NumpadEnter': { button: '=', action: calculate },
+    'Backspace': { button: 'C', action: deleteLastChar },
+    'Escape': { button: 'C', action: clearAll },
+    '%': { button: '%', action: calculatePercentage },
+    'NumpadPercent': { button: '%', action: calculatePercentage }
+};
+
+document.addEventListener('keydown', function(event) {
+    if (event.repeat) return;
+    
+    const key = event.key;
+    
+    if (keyMap[key] !== undefined) {
         event.preventDefault();
+        const value = keyMap[key];
+        const button = getButtonByText(value);
+        triggerButtonFeedback(button);
+        appendToDisplay(value);
         return;
     }
-
-    const key = event.key;
-    let buttonText = null;
-    let action = null;
-
-    if (key >= '0' && key <= '9') {
-        buttonText = key;
-        action = () => appendToDisplay(key);
-    } else if (key === 'Numpad0') { buttonText = '0'; action = () => appendToDisplay('0'); }
-    else if (key === 'Numpad1') { buttonText = '1'; action = () => appendToDisplay('1'); }
-    else if (key === 'Numpad2') { buttonText = '2'; action = () => appendToDisplay('2'); }
-    else if (key === 'Numpad3') { buttonText = '3'; action = () => appendToDisplay('3'); }
-    else if (key === 'Numpad4') { buttonText = '4'; action = () => appendToDisplay('4'); }
-    else if (key === 'Numpad5') { buttonText = '5'; action = () => appendToDisplay('5'); }
-    else if (key === 'Numpad6') { buttonText = '6'; action = () => appendToDisplay('6'); }
-    else if (key === 'Numpad7') { buttonText = '7'; action = () => appendToDisplay('7'); }
-    else if (key === 'Numpad8') { buttonText = '8'; action = () => appendToDisplay('8'); }
-    else if (key === 'Numpad9') { buttonText = '9'; action = () => appendToDisplay('9'); }
-    else if (key === '+' || key === 'NumpadAdd') {
-        buttonText = '+';
-        action = () => appendToDisplay('+');
-    } else if (key === '-' || key === 'NumpadSubtract') {
-        buttonText = '-';
-        action = () => appendToDisplay('-');
-    } else if (key === '*' || key === 'NumpadMultiply') {
-        buttonText = '*';
-        action = () => appendToDisplay('*');
-    } else if (key === '/' || key === 'NumpadDivide') {
-        buttonText = '/';
-        action = () => appendToDisplay('/');
-    } else if (key === '.' || key === 'NumpadDecimal') {
-        buttonText = '.';
-        action = () => appendToDisplay('.');
-    } else if (key === 'Enter' || key === 'NumpadEnter') {
-        buttonText = '=';
-        action = calculate;
+    
+    const special = specialKeyMap[key];
+    if (special) {
         event.preventDefault();
-    } else if (key === 'Backspace') {
-        buttonText = 'C';
-        action = deleteLastChar;
-    } else if (key === 'Escape') {
-        buttonText = 'C';
-        action = clearAll;
-    } else if (key === '%' || key === 'NumpadPercent') {
-        buttonText = '%';
-        action = calculatePercentage;
+        const button = getButtonByText(special.button);
+        triggerButtonFeedback(button);
+        special.action();
+        return;
     }
-
-    if (action) {
-        event.preventDefault();
-        if (buttonText) {
-            const button = getButtonByText(buttonText);
-            triggerButtonFeedback(button);
-        }
-        action();
-    }
-}
-
-document.addEventListener('keydown', handleKeyDown);
+});
