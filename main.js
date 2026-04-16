@@ -81,14 +81,13 @@ function calculate() {
 
 // Toggles the sign of the current value
 function toggleSign() {
-    var display = document.getElementById("display");
-    var currentValue = parseFloat(display.value);
+    const currentValue = parseFloat(display.value);
     display.value = -currentValue;
 }
 
 // Stores the '%' operator
 function calculatePercentage() {
-    let currentValue = parseFloat(display.value);
+    const currentValue = parseFloat(display.value);
     display.value = Number((currentValue / 100).toFixed(9)); 
 }
 
